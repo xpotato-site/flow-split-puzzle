@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>配管分配パズル | Xpotato Site</title>
+  <link rel="stylesheet" href="./puzzle.css">
+  <script defer src="./model.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <svg width="27" height="29" viewBox="0 0 27 29" aria-hidden="true"><path fill="currentColor" d="m0 3 8-2 6 8 5-8 8 2-9 12 8 11-8 2-6-8-5 8-7-2 8-12z"/></svg>
+        <span>Xpotato Site</span>
+      </div>
+      <span class="site-section">学習ゲーム</span>
+      <button class="reset" id="reset" type="button">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg>はじめから
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>配管分配パズル</h1>
+        <p>左右の抵抗を選んで、流れの分かれ方を調べよう。</p>
+      </div>
+      <nav class="stages" aria-label="ステージ選択">
+        <span>ステージ</span>
+        <button type="button" data-stage="1" aria-label="ステージ 1" aria-current="step">01</button>
+        <button type="button" data-stage="2" aria-label="ステージ 2">02</button>
+        <button type="button" data-stage="3" aria-label="ステージ 3">03</button>
+      </nav>
+    </div>
+
+    <noscript><p>プレイするにはブラウザーで JavaScript を有効にしてください。</p></noscript>
+    <div class="bench">
+      <figure class="panel diagram-panel">
+        <figcaption>
+          <span class="panel-title">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 9h5V5h8v4h5v6h-5v4H8v-4H3z"/></svg>配管図
+          </span>
+          <span class="condition" id="condition">差圧固定</span>
+        </figcaption>
+        <div class="screen">
+          <svg class="schematic" viewBox="0 0 560 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs>
+              <g id="resistor">
+                <rect class="valve-body" x="-13" y="-23" width="26" height="46" rx="3"/>
+                <path class="valve-hatch" d="m-8-10 15-8m-15 17 16-9m-16 18 16-9m-15 18 15-8"/>
+                <path class="collar" d="M-17-23h34M-17 23h34"/>
+              </g>
+            </defs>
+            <path class="registration" d="M12 19h12m-6-6v12m518-6h12m-6-6v12M12 281h12m-6-6v12m518-6h12m-6-6v12"/>
+            <g class="pipe left-pipe">
+              <path d="M280 62H93q-17 0-17 17v142q0 17 17 17h187"/>
+            </g>
+            <g class="pipe right-pipe">
+              <path d="M280 62h187q17 0 17 17v142q0 17-17 17H280"/>
+            </g>
+            <path class="pipe common-pipe" d="M280 12v50m0 176v50"/>
+            <path class="couplings" d="M270 19h20m-20 262h20"/>
+            <g class="junction"><circle cx="280" cy="62" r="7"/><circle cx="280" cy="238" r="7"/></g>
+            <g class="left-fitting"><use href="#resistor" x="76" y="150"/><path class="arrow" d="m69 194 7 8 7-8"/></g>
+            <g class="right-fitting"><use href="#resistor" x="484" y="150"/><path class="arrow" d="m477 194 7 8 7-8"/></g>
+          </svg>
+          <span class="port inlet">入口</span>
+          <span class="port outlet">出口</span>
+          <div class="branch left-branch">
+            <span class="branch-label">左枝の流量</span>
+            <strong id="left-flow">4</strong><span class="screen-unit">L/min</span>
+          </div>
+          <div class="branch right-branch">
+            <span class="branch-label">右枝の流量</span>
+            <strong id="right-flow">4</strong><span class="screen-unit">L/min</span>
+          </div>
+        </div>
+        <p class="sr-only">入口で左右の枝に分かれ、同じ出口で合流します。両枝の差圧は等しくなります。</p>
+        <dl class="meters">
+          <div><dt>共通の差圧 <span class="kind" id="pressure-kind">固定</span></dt>
+            <dd><strong id="pressure">12</strong> <span>kPa</span></dd></div>
+          <div><dt>全流量 <span class="kind" id="total-kind">計算値</span></dt>
+            <dd><strong id="total">8</strong> <span>L/min</span></dd></div>
+        </dl>
+      </figure>
+
+      <section class="panel task-panel" aria-labelledby="task-title">
+        <div class="stage-line"><span id="stage-count">ステージ 01 / 03</span><span class="line"></span></div>
+        <h2 id="task-title" tabindex="-1">右枝の流量を合わせよう</h2>
+        <p id="instruction">左枝の抵抗は固定です。右枝の抵抗を選んでください。</p>
+        <div class="target-block">
+          <table>
+            <caption>目標と現在値</caption>
+            <thead><tr><th scope="col">項目</th><th scope="col">目標</th><th scope="col">現在</th></tr></thead>
+            <tbody id="goals"></tbody>
+          </table>
+        </div>
+        <h3 class="controls-title">抵抗の設定 <span>kPa/(L/min)</span></h3>
+        <div id="controls"></div>
+        <button class="primary" type="button" id="check">答え合わせ</button>
+        <div id="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div class="actions">
+          <button id="retry" type="button" hidden>もう一度試す</button>
+          <button id="next" type="button" hidden>次のステージへ</button>
+        </div>
+      </section>
+    </div>
+    <details class="model-note">
+      <summary>
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 4.5q5-1.5 9 1.5 4-3 9-1.5v14q-5-1.5-9 1.5-4-3-9-1.5zM12 6v14"/></svg>
+        このモデルの考え方
+      </summary>
+      <div class="note-body">
+        <p>同じ入口と出口を結ぶ、並列の二つの枝だけを考えます。各枝の差圧は共通で、各枝の「抵抗 × 流量」に等しくなります。左右の流量の和が全流量です。</p>
+        <p>差圧を固定したときは、各枝の流量を「差圧 ÷ その枝の抵抗」で求めます。全流量を固定したときは、抵抗の逆数の比で流量を分け、そこから共通の差圧を求めます。</p>
+        <p>定常・非圧縮の層流を理想化し、抵抗を一定とした学習用モデルです。実設備の設計や過渡現象は扱いません。</p>
+      </div>
+    </details>
+  </main>
+</body>
+</html>
